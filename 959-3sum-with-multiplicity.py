@@ -1,0 +1,69 @@
+# # 959 - 3Sum With Multiplicity
+#
+# Difficulty: Medium
+#
+# Given an integer array arr, and an integer target, return the number of tuples
+# i, j, k such that i < j < k and arr[i] + arr[j] + arr[k] == target.
+#
+# As the answer can be very large, return it modulo 109 + 7.
+#
+#
+# Example 1:
+#
+#
+# Input: arr = [1,1,2,2,3,3,4,4,5,5], target = 8 Output: 20 Explanation:
+# Enumerating by the values (arr[i], arr[j], arr[k]): (1, 2, 5) occurs 8 times;
+# (1, 3, 4) occurs 8 times; (2, 2, 4) occurs 2 times; (2, 3, 3) occurs 2 times.
+#
+#
+# Example 2:
+#
+#
+# Input: arr = [1,1,2,2,2,2], target = 5 Output: 12 Explanation: arr[i] = 1,
+# arr[j] = arr[k] = 2 occurs 12 times: We choose one 1 from [1,1] in 2 ways, and
+# two 2s from [2,2,2,2] in 6 ways.
+#
+#
+# Example 3:
+#
+#
+# Input: arr = [2,1,3], target = 6 Output: 1 Explanation: (1, 2, 3) occured one
+# time in the array so we return 1.
+#
+#
+#
+# Constraints:
+#
+#
+# 3 <= arr.length <= 3000 0 <= arr[i] <= 100 0 <= target <= 300
+#
+
+class Solution:
+    def threeSumMulti(self, arr: List[int], target: int) -> int:
+        counter = Counter(arr)
+        unique_arr = list(set(arr))
+        unique_arr.sort()
+        res = 0
+
+        for i in range(len(unique_arr)):
+            if unique_arr[i] * 3 == target and counter[unique_arr[i]] >= 3:
+                res += math.comb(counter[unique_arr[i]], 3)
+            else:
+                for j in range(i + 1, len(unique_arr)):
+                    if (
+                        unique_arr[i] * 2 + unique_arr[j] == target and
+                        counter[unique_arr[i]] >= 2
+                    ):
+                        res += math.comb(counter[unique_arr[i]], 2) * counter[unique_arr[j]]
+                    elif (
+                        unique_arr[i] + unique_arr[j] * 2 == target and
+                        counter[unique_arr[j]] >= 2
+                    ):
+                        res += math.comb(counter[unique_arr[j]], 2) * counter[unique_arr[i]]
+                    
+                    c = target - unique_arr[i] - unique_arr[j]
+                    if c > unique_arr[j] and counter[c] > 0:
+                        res += counter[unique_arr[i]] * counter[unique_arr[j]] * counter[c]
+                    
+        
+        return res % (10**9 + 7)
